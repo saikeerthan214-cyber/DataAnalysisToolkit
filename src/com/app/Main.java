@@ -22,32 +22,66 @@ public class Main {
 
             TableData ds = CSVReader.read(path);
 
+            // clear previous results
+            ResultWriter.clear("analysis.txt");
+
             System.out.println("\nColumns:");
             for (int i = 0; i < ds.getColumnNames().length; i++) {
                 System.out.println(i + ": " + ds.getColumnNames()[i]);
             }
 
-            System.out.print("\nEnter operation (sum/avg/variance/cov/reg): ");
-            String op = sc.nextLine();
+            while (true) {
 
-            Analyzer analyzer = AnalyzerFactory.create(op);
+                System.out.println("\nChoose operation:");
+                System.out.println("1. Sum");
+                System.out.println("2. Average");
+                System.out.println("3. Variance");
+                System.out.println("4. Covariance");
+                System.out.println("5. Regression");
+                System.out.println("0. Exit");
 
-            double result;
+                System.out.print("Enter choice: ");
+                String choice = sc.nextLine();
 
-            if (op.equals("cov") || op.equals("reg")) {
-                System.out.print("X column index: ");
-                int x = sc.nextInt();
-                System.out.print("Y column index: ");
-                int y = sc.nextInt();
-                result = analyzer.compute(ds.getColumn(x), ds.getColumn(y));
-            } else {
-                System.out.print("Column index: ");
-                int c = sc.nextInt();
-                result = analyzer.compute(ds.getColumn(c));
+                if (choice.equals("0")) {
+                    ResultWriter.display("analysis.txt");
+                    System.out.println("\nExiting program...");
+                    break;
+                }
+
+                Analyzer analyzer = AnalyzerFactory.create(choice);
+                double result;
+                String opName;
+
+                if (choice.equals("4") || choice.equals("5")) {
+                    System.out.print("X column index: ");
+                    int x = sc.nextInt();
+                    System.out.print("Y column index: ");
+                    int y = sc.nextInt();
+                    sc.nextLine();
+
+                    result = analyzer.compute(ds.getColumn(x), ds.getColumn(y));
+                    opName = choice.equals("4") ? "Covariance" : "Regression";
+
+                } else {
+                    System.out.print("Column index: ");
+                    int c = sc.nextInt();
+                    sc.nextLine();
+
+                    result = analyzer.compute(ds.getColumn(c));
+
+                    opName = switch (choice) {
+                        case "1" -> "Sum";
+                        case "2" -> "Average";
+                        case "3" -> "Variance";
+                        default -> "Unknown";
+                    };
+                }
+
+                System.out.println(opName + " = " + result);
+                ResultWriter.write("analysis.txt", opName + " = " + result);
+                System.out.println("Saved to analysis.txt");
             }
-
-            ResultWriter.write("analysis.txt", op + " = " + result);
-            System.out.println("\nSaved to analysis.txt");
 
         } catch (MalformedDataException | MissingColumnException e) {
             System.out.println("Error: " + e.getMessage());
